@@ -1,0 +1,22 @@
+{
+  "name": "OCS TikTok HCM",
+  "short_name": "OCS TikTok",
+  "description": "Kênh TikTok của tôi: tiến độ clip, 20 kịch bản, vòng quay, cập nhật link",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#161823",
+  "theme_color": "#161823",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kênh của tôi", "url": "./", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cập nhật link TikTok", "url": "./?p=link", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

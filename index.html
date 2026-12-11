@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OCS TikTok</title>
+<meta name="theme-color" content="#161823">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OCS TikTok">
+<style>
+  html,body{margin:0;height:100%;background:#161823;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+  #app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;background:#f6f6f8}
+  .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#161823;color:#fff;text-align:center;padding:24px;z-index:5;transition:opacity .35s}
+  .scr img{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .scr b{font-size:20px;margin-top:8px}
+  .scr span{font-size:13.5px;opacity:.7;max-width:320px;line-height:1.45}
+  .bar{width:140px;height:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}
+  .bar i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#25f4ee,#fe2c55);animation:mv 1.1s ease-in-out infinite}
+  @keyframes mv{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+  .scr button{margin-top:12px;border:0;border-radius:99px;padding:12px 22px;font:inherit;font-weight:700;background:#fe2c55;color:#fff;cursor:pointer}
+  .hide{opacity:0;pointer-events:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="app" title="OCS TikTok" allow="clipboard-read; clipboard-write; web-share; fullscreen"></iframe>
+
+<div class="scr" id="splash">
+  <img src="icons/icon-192.png" alt="">
+  <b>OCS TikTok</b>
+  <span id="splashTx">Đang mở trang của bạn…</span>
+  <div class="bar"><i></i></div>
+</div>
+
+<div class="scr" id="off" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <b>Mất kết nối mạng</b>
+  <span>Kiểm tra wifi hoặc 4G rồi bấm thử lại.</span>
+  <button type="button" id="retry">Thử lại</button>
+</div>
+
+<script>
+/* ================================================================
+   DÁN LINK WEB APP CỦA BẠN VÀO GIỮA 2 DẤU NHÁY BÊN DƯỚI
+   (link dài kết thúc bằng /exec, lấy ở Apps Script → Triển khai → Quản lý bản triển khai)
+   ================================================================ */
+const WEB_APP_URL = '/exec';
+
+const BASE = WEB_APP_URL.trim().replace(/[?#].*$/, '');
+const PAGES = { kenh: 'page=kenh&app=1', link: 'app=1' };
+const frame = document.getElementById('app');
+const splash = document.getElementById('splash');
+const off = document.getElementById('off');
+let current = '';
+
+function go(page) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(BASE)) {
+    document.getElementById('splashTx').textContent = 'Chưa dán link web app vào file index.html (dòng WEB_APP_URL).';
+    document.querySelector('.bar').hidden = true;
+    return;
+  }
+  if (!navigator.onLine) { off.hidden = false; return; }
+  current = PAGES[page] ? page : 'kenh';
+  try { localStorage.setItem('ocsPage', current); } catch (e) {}
+  splash.classList.remove('hide');
+  frame.src = BASE + '?' + PAGES[current];
+}
+
+/* Trang PG bấm "Link" / "Kênh của tôi" → chuyển trang ngay trong app */
+window.addEventListener('message', function (e) {
+  let host = '';
+  try { host = new URL(e.origin).hostname; } catch (err) { return; }
+  if (!/(^|\.)google\.com$|(^|\.)googleusercontent\.com$/.test(host)) return;
+  const d = e.data || {};
+  if (d.ocsApp === 'kenh' || d.ocsApp === 'link') go(d.ocsApp);
+});
+
+frame.addEventListener('load', function () { if (frame.src) setTimeout(function () { splash.classList.add('hide'); }, 300); });
+setTimeout(function () { if (frame.src) splash.classList.add('hide'); }, 15000);
+
+window.addEventListener('offline', function () { off.hidden = false; });
+window.addEventListener('online', function () { if (!off.hidden) { off.hidden = true; go(current || 'kenh'); } });
+document.getElementById('retry').addEventListener('click', function () { if (navigator.onLine) { off.hidden = true; go(current || 'kenh'); } });
+
+/* Mở app: ?p=link thì vào trang cập nhật link, mặc định vào trang kênh */
+const want = new URLSearchParams(location.search).get('p');
+go(want === 'link' ? 'link' : 'kenh');
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
